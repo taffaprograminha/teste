@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temporizador Inteligente</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+  }
+
+  .app {
+    background: rgba(255,255,255,0.08);
+    padding: 35px;
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    width: 320px;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  .timer-wrapper {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    margin: 0 auto 25px;
+  }
+
+  svg {
+    transform: rotate(-90deg);
+    width: 100%;
+    height: 100%;
+  }
+
+  circle {
+    fill: none;
+    stroke-width: 14;
+    stroke-linecap: round;
+  }
+
+  .bg {
+    stroke: rgba(255,255,255,0.15);
+  }
+
+  .progress {
+    stroke: green;
+    transition: stroke-dashoffset 0.4s linear, stroke 0.4s linear;
+  }
+
+  .time {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3rem;
+    font-weight: 600;
+  }
+
+  .inputs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .inputs input {
+    width: 60px;
+    padding: 8px;
+    border-radius: 10px;
+    border: none;
+    text-align: center;
+    font-size: 1rem;
+  }
+
+  .inputs label {
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  button {
+    border: none;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    background: white;
+    color: #222;
+    transition: transform 0.2s, background 0.3s;
+  }
+
+  button:hover {
+    transform: scale(1.1);
+    background: #f1f1f1;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <h1>Temporizador</h1>
+
+  <div class="timer-wrapper">
+    <svg>
+      <circle class="bg" cx="120" cy="120" r="100"></circle>
+      <circle class="progress" cx="120" cy="120" r="100"></circle>
+    </svg>
+    <div class="time" id="time">00:00</div>
+  </div>
+
+  <div class="inputs">
+    <div>
+      <label>Min</label><br>
+      <input type="number" id="minutes" min="0" value="5">
+    </div>
+    <div>
+      <label>Seg</label><br>
+      <input type="number" id="seconds" min="0" max="59" value="0">
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="start()">▶</button>
+    <button onclick="pause()">⏸</button>
+    <button onclick="reset()">⟲</button>
+  </div>
+</div>
+
+<script>
+  const timeEl = document.getElementById("time");
+  const progress = document.querySelector(".progress");
+  const radius = 100;
+  const circumference = 2 * Math.PI * radius;
+
+  progress.style.strokeDasharray = circumference;
+  progress.style.strokeDashoffset = circumference;
+
+  let totalTime = 0;
+  let currentTime = 0;
+  let timer = null;
+  let running = false;
+
+  function format(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function setColor(percent) {
+    const r = Math.floor(255 * (1 - percent));
+    const g = Math.floor(255 * percent);
+    progress.style.stroke = `rgb(${r},${g},0)`;
+  }
+
+  function update() {
+    timeEl.textContent = format(currentTime);
+    const percent = currentTime / totalTime;
+    const offset = circumference * (1 - percent);
+    progress.style.strokeDashoffset = offset;
+    setColor(percent);
+  }
+
+  function start() {
+    if (running) return;
+
+    if (currentTime === 0) {
+      const min = parseInt(document.getElementById("minutes").value) || 0;
+      const sec = parseInt(document.getElementById("seconds").value) || 0;
+      totalTime = min * 60 + sec;
+      currentTime = totalTime;
+      update();
+    }
+
+    if (currentTime <= 0) return;
+
+    running = true;
+    timer = setInterval(() => {
+      if (currentTime > 0) {
+        currentTime--;
+        update();
+      } else {
+        clearInterval(timer);
+        running = false;
+        alert("⏰ Tempo terminado!");
+      }
+    }, 1000);
+  }
+
+  function pause() {
+    clearInterval(timer);
+    running = false;
+  }
+
+  function reset() {
+    clearInterval(timer);
+    running = false;
+    currentTime = 0;
+    progress.style.strokeDashoffset = circumference;
+    progress.style.stroke = "green";
+    timeEl.textContent = "00:00";
+  }
+</script>
+
+</body>
+</html>
